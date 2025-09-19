@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台股投資管理系統</title>
+    
+    <!-- 載入分離的 CSS 檔案 -->
+    <link rel="stylesheet" href="assets/styles/main.css">
+    <link rel="stylesheet" href="assets/styles/components.css">
+    <link rel="stylesheet" href="assets/styles/portfolio.css">
+    <link rel="stylesheet" href="assets/styles/responsive.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>台股投資管理系統</h1>
+            <div class="header-time" id="current-time"></div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('dashboard')">投資總覽</button>
+            <button class="nav-tab" onclick="showTab('portfolio')">持股管理</button>
+            <button class="nav-tab" onclick="showTab('watchlist')">關注清單</button>
+            <button class="nav-tab" onclick="showTab('data-update')">資料更新</button>
+            <button class="nav-tab" onclick="showTab('discipline')">紀律管控</button>
+        </div>
+
+        <div class="content">
+            <!-- 投資總覽 -->
+            <div id="dashboard" class="tab-page active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-assets">$0</div>
+                        <div class="stat-label">總資產</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="daily-change">$0</div>
+                        <div class="stat-label">今日損益</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-return">0%</div>
+                        <div class="stat-label">總報酬率</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stock-count">0</div>
+                        <div class="stat-label">持股檔數</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>快速操作</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="button-group" id="dashboard-buttons">
+                            <!-- 按鈕將由 JavaScript 動態生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 持股管理 -->
+            <div id="portfolio" class="tab-page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>持股清單</h3>
+                        <div id="portfolio-header-button">
+                            <!-- 按鈕將由 JavaScript 動態生成 -->
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table" id="portfolio-table">
+                                <thead>
+                                    <tr>
+                                        <th>股票代碼</th>
+                                        <th>名稱</th>
+                                        <th>持股</th>
+                                        <th>均價</th>
+                                        <th>現價</th>
+                                        <th>損益</th>
+                                        <th>報酬率</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="portfolio-body">
+                                    <!-- 動態載入 -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- 股票詳情面板 -->
+                        <div class="stock-detail-panel" id="stock-detail-panel">
+                            <div class="detail-grid">
+                                <div class="detail-section">
+                                    <h4>基本資訊</h4>
+                                    <div class="detail-item">
+                                        <span class="detail-label">股票代碼</span>
+                                        <span class="detail-value" id="detail-symbol">-</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">股票名稱</span>
+                                        <span class="detail-value" id="detail-name">-</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">持股數量</span>
+                                        <input type="number" class="editable-field" id="detail-shares" value="0">
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">平均成本</span>
+                                        <input type="number" class="editable-field" id="detail-avgprice" value="0" step="0.01">
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">市值</span>
+                                        <span class="detail-value" id="detail-marketvalue">$0</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">總成本</span>
+                                        <span class="detail-value" id="detail-totalcost">$0</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">損益</span>
+                                        <span class="detail-value" id="detail-pnl">$0</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="detail-section">
+                                    <h4>績效分析</h4>
+                                    <div class="detail-item">
+                                        <span class="detail-label">報酬率</span>
+                                        <span class="detail-value" id="detail-return">0%</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">持有天數</span>
+                                        <span class="detail-value" id="detail-days">0天</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">資產占比</span>
+                                        <span class="detail-value" id="detail-weight">0%</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">最後更新</span>
+                                        <span class="detail-value" id="detail-lastupdate">-</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">現價</span>
+                                        <input type="number" class="editable-field" id="detail-currentprice" value="0" step="0.01">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="panel-actions" id="panel-actions">
+                                <!-- 按鈕將由 JavaScript 動態生成 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>交易記錄</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>日期</th>
+                                        <th>股票</th>
+                                        <th>類型</th>
+                                        <th>價格</th>
+                                        <th>數量</th>
+                                        <th>總額</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transaction-history">
+                                    <!-- 動態載入 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 關注清單 -->
+            <div id="watchlist" class="tab-page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>關注清單</h3>
+                        <div id="watchlist-header-button">
+                            <!-- 按鈕將由 JavaScript 動態生成 -->
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>股票代碼</th>
+                                        <th>名稱</th>
+                                        <th>現價</th>
+                                        <th>漲跌</th>
+                                        <th>技術狀態</th>
+                                        <th>備註</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="watchlist-body">
+                                    <!-- 動態載入 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 資料更新 -->
+            <div id="data-update" class="tab-page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>手動更新股價</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label class="form-label">股票代碼</label>
+                            <input type="text" class="form-control" id="update-symbol" placeholder="如：2330">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">收盤價</label>
+                            <input type="number" class="form-control" id="update-price" placeholder="580.00" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">成交量</label>
+                            <input type="number" class="form-control" id="update-volume" placeholder="25000">
+                        </div>
+                        <div id="update-price-button">
+                            <!-- 按鈕將由 JavaScript 動態生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 紀律管控 -->
+            <div id="discipline" class="tab-page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>交易前檢查清單</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="checklist">
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="check1"> 我已明確投資理由
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="check2"> 我已設定停損點位
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="check3"> 我已確認部位大小
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="check4"> 我已完成風險評估
+                                </label>
+                            </div>
+                            <div id="proceed-button">
+                                <!-- 按鈕將由 JavaScript 動態生成 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增交易對話框 -->
+    <div id="add-transaction-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新增交易記錄</h3>
+                <button class="close" onclick="closeModal('add-transaction-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="transaction-form">
+                    <div class="form-group">
+                        <label class="form-label">股票代碼</label>
+                        <input type="text" class="form-control" name="symbol" placeholder="如：2330" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">股票名稱</label>
+                        <input type="text" class="form-control" name="name" placeholder="如：台積電" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">交易類型</label>
+                        <select class="form-control" name="type" required>
+                            <option value="">請選擇</option>
+                            <option value="buy">買入</option>
+                            <option value="sell">賣出</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">交易價格</label>
+                        <input type="number" class="form-control" name="price" placeholder="580.00" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">交易數量</label>
+                        <input type="number" class="form-control" name="shares" placeholder="1000" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">交易日期</label>
+                        <input type="date" class="form-control" name="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">手續費</label>
+                        <input type="number" class="form-control" name="fee" placeholder="284.25" step="0.01">
+                    </div>
+                    <div class="button-group" id="transaction-form-buttons">
+                        <!-- 按鈕將由 JavaScript 動態生成 -->
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增關注股票對話框 -->
+    <div id="add-watchlist-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新增關注股票</h3>
+                <button class="close" onclick="closeModal('add-watchlist-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="watchlist-form">
+                    <div class="form-group">
+                        <label class="form-label">股票代碼</label>
+                        <input type="text" class="form-control" name="symbol" placeholder="如：2454" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">股票名稱</label>
+                        <input type="text" class="form-control" name="name" placeholder="如：聯發科" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">關注理由</label>
+                        <textarea class="form-control" name="notes" rows="3" placeholder="為什麼關注這檔股票..."></textarea>
+                    </div>
+                    <div class="button-group" id="watchlist-form-buttons">
+                        <!-- 按鈕將由 JavaScript 動態生成 -->
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 更新股價對話框 -->
+    <div id="update-price-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>快速更新股價</h3>
+                <button class="close" onclick="closeModal('update-price-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">選擇股票</label>
+                    <select class="form-control" id="quick-symbol">
+                        <option value="2330">2330 台積電</option>
+                        <option value="2317">2317 鴻海</option>
+                        <option value="2454">2454 聯發科</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">收盤價</label>
+                    <input type="number" class="form-control" id="quick-price" step="0.01" required>
+                </div>
+                <div class="button-group" id="quick-update-buttons">
+                    <!-- 按鈕將由 JavaScript 動態生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 載入服務檔案 -->
+    <script src="assets/scripts/services/storageService.js"></script>
+    <script src="assets/scripts/services/dataService.js"></script>
+    <script src="assets/scripts/components/button.js"></script>
+    <script src="assets/scripts/components/stockSelector.js"></script>
+    
+    <!-- 載入主要應用程式邏輯 -->
+    <script src="assets/scripts/app.js"></script>
+</body>
+</html>
